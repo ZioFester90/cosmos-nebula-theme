@@ -36,7 +36,9 @@ const lookFor = (prefs: Prefs): ThemeSetArgs => ({
   colors: theme,
   // A small blur: enough to hide the stars behind text, but a wide one gets drawn
   // from a scaled-down copy of the sky and shows blocks and vertical bands.
-  backdrop: { scene: sceneName(prefs), glass: { blur: 4, tint: '#02030c', opacity: 0.6 } },
+  // The tint is the sky's own pure black (see tools/gen-scene.js): any other dark
+  // color, faded over it, rounds to faint vertical stripes.
+  backdrop: { scene: sceneName(prefs), glass: { blur: 4, tint: '#000000', opacity: 0.6 } },
 })
 
 // Messages sit on nearly opaque glass so the words stay readable over the sky.

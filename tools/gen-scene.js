@@ -76,7 +76,10 @@ const defs = `<defs>
 
 // One flat color under everything: a near-black gradient has too few steps and shows
 // as bands. The shader's nebula, worked out in 16 bits, brings all the color.
-const sky = `<rect x="-100" y="-100" width="${W + 200}" height="${H + 200}" fill="#02030c"/>
+// Pure black, not a navy near-black: the desktop app lays a fading veil over the
+// backdrop, and in 8 bits even a veil of the sky's own color rounds to stripes one
+// step apart. Black over black is exact.
+const sky = `<rect x="-100" y="-100" width="${W + 200}" height="${H + 200}" fill="#000000"/>
 <g class="far">${layerSvg(layers.far)}</g>
 <g class="near">${layerSvg(layers.near)}${glints}</g>`
 

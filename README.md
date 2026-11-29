@@ -8,8 +8,8 @@ Glowing nebula gas drifts slowly across a near-black sky and travels through the
 color wheel (blue, teal, green, gold, orange, rose and violet), each region of the sky
 at its own point on it. Tiny stars twinkle in two parallax layers, a few bright stars
 breathe with soft spikes, a faint shooting star crosses now and then, and sparse space
-dust parts around your pointer. Panels sit on frosted navy glass and messages on
-near-opaque bubbles, so text stays easy to read.
+dust parts around your pointer. Panels sit on lightly frosted dark glass and messages
+on near-opaque navy bubbles, so text stays easy to read.
 
 ![The nebula's colors change over time](assets/colors.png)
 
