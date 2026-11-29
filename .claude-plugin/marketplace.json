@@ -1,0 +1,12 @@
+{
+  "name": "cosmos-nebula-theme",
+  "owner": { "name": "ZioFester90", "url": "https://github.com/ZioFester90" },
+  "description": "Cosmos Nebula Theme: a living deep-space theme for the Claude desktop app.",
+  "plugins": [
+    {
+      "name": "cosmos-nebula-theme",
+      "source": "./",
+      "description": "A living deep-space theme for the Claude desktop app: drifting colored nebula, crisp twinkling stars and pointer-reactive space dust."
+    }
+  ]
+}
