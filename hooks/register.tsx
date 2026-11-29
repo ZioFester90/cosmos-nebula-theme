@@ -34,8 +34,9 @@ const sceneName = (prefs: Prefs) => `cosmos-${prefs.mode}-${prefs.planets ? 'pla
 // The scene shows through frosted navy glass behind every panel.
 const lookFor = (prefs: Prefs): ThemeSetArgs => ({
   colors: theme,
-  // a wide blur and a fuller veil, so what shows behind a panel stays smooth
-  backdrop: { scene: sceneName(prefs), glass: { blur: 26, tint: '#02030c', opacity: 0.5 } },
+  // A small blur: enough to hide the stars behind text, but a wide one gets drawn
+  // from a scaled-down copy of the sky and shows blocks and vertical bands.
+  backdrop: { scene: sceneName(prefs), glass: { blur: 4, tint: '#02030c', opacity: 0.6 } },
 })
 
 // Messages sit on nearly opaque glass so the words stay readable over the sky.

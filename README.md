@@ -31,6 +31,28 @@ claude plugin install cosmos-nebula-theme --marketplace ZioFester90/cosmos-nebul
 Open a new session (or send a message in an open one) to see it. Only one theme can be
 active at a time, so turn off any other theme plugin first.
 
+## Updating
+
+New versions don't reach you on their own: Claude Code leaves auto-update off for
+marketplaces outside Anthropic's own. To turn it on, once:
+
+1. In a Code tab session, run `/plugin` and open the **Marketplaces** tab.
+2. Select `cosmos-nebula-theme` and turn on auto-update.
+
+From then on, Claude Code checks for a new version within about ten minutes of your first
+message in a session and tells you when it installs one. Run `/reload-plugins`, or open a
+new session, to see it.
+
+To update by hand instead, pick **Update marketplace** in the same menu, or run this in a
+terminal:
+
+```
+claude plugin update cosmos-nebula-theme@cosmos-nebula-theme
+```
+
+You never need to reinstall. You can also just ask Claude: the plugin comes with a short
+help skill on updating and troubleshooting the theme.
+
 ## Commands
 
 | Command | What it does |
@@ -69,7 +91,9 @@ no data collection, no files read or written. It only:
 - registers the `/cosmos` command and remembers your two choices (shader or SVG, planets
   on or off) in the plugin's own store;
 - draws the backdrop: a vector scene (`hooks/scene.ts`) under a GPU shader (`hooks/sky.ts`)
-  that the app compiles and plays itself.
+  that the app compiles and plays itself;
+- adds a help skill (`skills/cosmos-theme/SKILL.md`): plain text Claude reads when you ask
+  about the theme. It tells Claude to ask you before changing any setting.
 
 ## Files
 
@@ -79,6 +103,7 @@ no data collection, no files read or written. It only:
 | `hooks/sky.ts` | The shader: nebula, shooting star, pointer light, space dust |
 | `hooks/scene.ts` | The vector sky (stars, optional planet), generated |
 | `hooks/make-colors.js` | Claude Code's own palette helper from its mod kit, copied unchanged |
+| `skills/cosmos-theme/SKILL.md` | The help skill: updating, `/cosmos`, troubleshooting |
 | `tools/gen-scene.js` | Regenerates `hooks/scene.ts`: `node tools/gen-scene.js hooks/scene.ts` |
 
 ## License
