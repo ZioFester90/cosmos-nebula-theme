@@ -1,6 +1,6 @@
 ---
 name: cosmos-theme
-description: Help with the Cosmos Nebula theme for the Claude desktop app. Use when the user asks how to update it, how to turn its auto-update on, what the /cosmos commands do, or why the space backdrop (nebula, stars) doesn't show.
+description: Help with the Cosmos Nebula theme for the Claude desktop app. Use when the user asks how to update it, how to turn its auto-update on, what the /cosmos commands do, why the space backdrop (nebula, stars) doesn't show, or why the stars look soft on a big screen.
 ---
 
 # Cosmos Nebula theme
@@ -49,3 +49,10 @@ file as it is.
 - In the Claude app, *Settings > Appearance > Animations* should be **System**.
 - On a slow GPU, or with reduced motion, the app shows the stars without the nebula.
 - `/cosmos status` reports `isDrawn true`, or the reason the app gives.
+
+## When the stars look soft
+
+On a very big window (a maximized ultrawide or 4K screen) the desktop app draws the
+animated sky at a capped resolution and scales it up, so stars look a little soft. The
+theme can't change that. Smaller windows stay sharp, and `/cosmos svg` shows the sky
+sharp at any size, without the moving nebula; `/cosmos shader` brings the nebula back.

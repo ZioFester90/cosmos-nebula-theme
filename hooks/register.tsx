@@ -29,7 +29,9 @@ type Mode = 'shader' | 'svg'
 type Prefs = { mode: Mode; planets: boolean }
 
 // The scene's name carries the choices, since the backdrop redraws only when the name changes.
-const sceneName = (prefs: Prefs) => `cosmos-${prefs.mode}-${prefs.planets ? 'planets' : 'stars'}`
+// LOOK goes up whenever the drawing changes, so an update shows after /reload-plugins.
+const LOOK = 2
+const sceneName = (prefs: Prefs) => `cosmos-${prefs.mode}-${prefs.planets ? 'planets' : 'stars'}-${LOOK}`
 
 // The scene shows through frosted navy glass behind every panel.
 const lookFor = (prefs: Prefs): ThemeSetArgs => ({
@@ -135,7 +137,7 @@ export const register: Register = on => {
       return next(e)
     }
     const scene = e.props.scene
-    const match = /^cosmos-(shader|svg)-(planets|stars)$/.exec(scene)
+    const match = /^cosmos-(shader|svg)-(planets|stars)(?:-\d+)?$/.exec(scene)
 
     if (match === null) {
       return next(e)

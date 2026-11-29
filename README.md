@@ -82,6 +82,14 @@ Your choices are remembered across sessions.
 - In the Claude app, *Settings > Appearance > Animations* should be **System** (not reduced).
 - Run `/cosmos status`: it reports `isDrawn true`, or the reason the app gives for not drawing.
 
+### On a very big window
+
+The stars keep the same size in every window: a wider window shows more sky, not bigger
+stars. The desktop app, though, caps how many pixels the animated sky may use. On a very
+big window, such as a maximized 3440 x 1440 screen, it draws the sky at a lower
+resolution and scales it up, so stars look a little soft. Smaller windows stay sharp,
+and `/cosmos svg` shows the sky sharp at any size, without the moving nebula.
+
 ## What it runs
 
 Everything is local. The plugin sends nothing and fetches nothing: no network calls,

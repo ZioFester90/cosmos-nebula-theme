@@ -1,40 +1,76 @@
 // Generates hooks/scene.ts for the cosmos mod: the vector scenes under the shader
 // (and the whole scene where no shader plays). Seeded, so it is reproducible.
 // Run from the plugin folder: node tools/gen-scene.js hooks/scene.ts
+//
+// The stars keep one size in every window. The root <svg> has no viewBox, so one of
+// its units is one CSS pixel of the window, and the star field, drawn STAR_SCALE CSS
+// pixels to a unit of the original 1600 x 1000 design, covers windows up to
+// 3840 x 2160 CSS pixels (a 4K screen at 100%) from the top-left corner. A wider
+// window shows more sky, not bigger stars. (With a viewBox and `slice`, the scene
+// scaled with the window, and on a 21:9 screen its stars came out a third bigger.)
 const fs = require('fs')
 const out = process.argv[2]
 
 let seed = 20261129
 const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296)
-const f = n => +n.toFixed(1)
 
-const W = 1600, H = 1000
+// CSS pixels to a unit of the design: the stars' size in every window.
+const STAR_SCALE = 1.2
+// The area the stars cover, in units.
+const W = Math.ceil(3840 / STAR_SCALE)
+const H = Math.ceil(2160 / STAR_SCALE)
+// The design's density: 560 stars on 1680 x 1024 units, 4 bright ones on 1600 x 1000.
+const STARS = Math.round((560 / (1680 * 1024)) * (W + 80) * (H + 24))
+const BRIGHTS = Math.round((4 / (1600 * 1000)) * W * H)
 
-// Tiny stars: pinpricks, most of them faint, a few warm. Two depths: the far
-// layer drifts a little, the near one (the larger stars) a little more.
-const layers = { far: { still: [], tw1: [], tw2: [] }, near: { still: [], tw1: [], tw2: [] } }
-for (let i = 0; i < 560; i++) {
+// Tiny stars: pinpricks, most of them faint, a few warm. Two depths: the far layer
+// drifts a little, the near one (the larger stars) a little more. Each layer and
+// twinkle group holds one <g> per color, so a star is only its place, size and light.
+const COLORS = ['#ffd9b8', '#dfe8ff', '#ffffff']
+const layers = {}
+for (const depth of ['far', 'near']) {
+  layers[depth] = {}
+  for (const bucket of ['still', 'tw1', 'tw2']) {
+    layers[depth][bucket] = COLORS.map(() => [])
+  }
+}
+const num = n => String(n).replace(/^0\./, '.')
+for (let i = 0; i < STARS; i++) {
   // a margin past each edge, so drifting never leaves a bare strip
-  const x = f(rnd() * (W + 80) - 40), y = f(rnd() * (H + 24) - 12)
+  const x = Math.round(rnd() * (W + 80) - 40)
+  const y = Math.round(rnd() * (H + 24) - 12)
   const m = rnd()
   // never under about a pixel across: smaller ones blur into grey specks
   const r = m > 0.985 ? 1.3 : m > 0.9 ? 0.95 : m > 0.6 ? 0.7 : 0.55
-  const o = (0.35 + rnd() * 0.55).toFixed(2)
-  const c = rnd() > 0.85 ? '#ffd9b8' : rnd() > 0.5 ? '#dfe8ff' : '#ffffff'
+  const o = num(+(0.35 + rnd() * 0.55).toFixed(2))
+  const c = rnd() > 0.85 ? 0 : rnd() > 0.5 ? 1 : 2
   const g = rnd()
   const bucket = g < 0.08 ? 'tw1' : g < 0.16 ? 'tw2' : 'still'
-  layers[r >= 0.95 ? 'near' : 'far'][bucket].push(`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" opacity="${o}"/>`)
+  layers[r >= 0.95 ? 'near' : 'far'][bucket][c].push(`<circle cx="${x}" cy="${y}" r="${num(r)}" opacity="${o}"/>`)
 }
-const layerSvg = l => `<g>${l.still.join('')}</g><g class="tw1">${l.tw1.join('')}</g><g class="tw2">${l.tw2.join('')}</g>`
+const colorGroups = list =>
+  list.map((stars, c) => (stars.length ? `<g fill="${COLORS[c]}">${stars.join('')}</g>` : '')).join('')
+const layerSvg = l =>
+  `<g>${colorGroups(l.still)}</g><g class="tw1">${colorGroups(l.tw1)}</g><g class="tw2">${colorGroups(l.tw2)}</g>`
 
-// A few bright stars: a small core, a faint halo, and four short spikes,
-// vertical and horizontal, each a thin ellipse that fades to nothing at its tips.
+// A few bright stars: a small core, a faint halo, and four short spikes, vertical and
+// horizontal, each a thin ellipse that fades to nothing at its tips. The design's four
+// stay where they were; the rest of the area gets its share, kept apart.
 const brights = [
   [544, 370, 1.0, 'gl0'],
   [976, 700, 0.75, 'gl1'],
   [1408, 140, 0.6, 'gl2'],
   [160, 620, 0.5, 'gl1'],
 ]
+for (let tries = 0; brights.length < BRIGHTS && tries < 5000; tries++) {
+  const x = Math.round(60 + rnd() * (W - 120))
+  const y = Math.round(60 + rnd() * (H - 120))
+  const s = [1.0, 0.75, 0.6, 0.5][Math.floor(rnd() * 4)]
+  const cls = ['gl0', 'gl1', 'gl2'][Math.floor(rnd() * 3)]
+  if (brights.every(([bx, by]) => Math.hypot(bx - x, by - y) > 330)) {
+    brights.push([x, y, s, cls])
+  }
+}
 const glints = brights
   .map(
     ([x, y, s, cls]) =>
@@ -59,11 +95,8 @@ const style = `<style>
 </style>`
 
 const defs = `<defs>
-<linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#010209"/><stop offset=".5" stop-color="#020412"/><stop offset="1" stop-color="#03051a"/></linearGradient>
-<radialGradient id="haze"><stop offset="0" stop-color="#132a7a" stop-opacity=".22"/><stop offset=".6" stop-color="#0b1850" stop-opacity=".08"/><stop offset="1" stop-color="#0b1850" stop-opacity="0"/></radialGradient>
 <radialGradient id="glow"><stop offset="0" stop-color="#ffffff" stop-opacity=".9"/><stop offset=".2" stop-color="#bcd0ff" stop-opacity=".3"/><stop offset="1" stop-color="#bcd0ff" stop-opacity="0"/></radialGradient>
-<radialGradient id="spike"><stop offset="0" stop-color="#ffffff" stop-opacity=".85"/><stop offset=".3" stop-color="#dbe6ff" stop-opacity=".35"/><stop offset="1" stop-color="#bcd0ff" stop-opacity="0"/></radialGradient><linearGradient id="spikeH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cfe0ff" stop-opacity="0"/><stop offset=".5" stop-color="#ffffff" stop-opacity=".95"/><stop offset="1" stop-color="#cfe0ff" stop-opacity="0"/></linearGradient>
-<linearGradient id="spikeV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe0ff" stop-opacity="0"/><stop offset=".5" stop-color="#ffffff" stop-opacity=".95"/><stop offset="1" stop-color="#cfe0ff" stop-opacity="0"/></linearGradient>
+<radialGradient id="spike"><stop offset="0" stop-color="#ffffff" stop-opacity=".85"/><stop offset=".3" stop-color="#dbe6ff" stop-opacity=".35"/><stop offset="1" stop-color="#bcd0ff" stop-opacity="0"/></radialGradient>
 <linearGradient id="giantBands" x1="0" y1="0" x2="0" y2="1">
 <stop offset="0" stop-color="#8a9bc4"/><stop offset=".14" stop-color="#5d6f9e"/><stop offset=".24" stop-color="#a2b1d4"/><stop offset=".36" stop-color="#4a5a88"/><stop offset=".46" stop-color="#8797c0"/><stop offset=".58" stop-color="#55669a"/><stop offset=".68" stop-color="#9aaad0"/><stop offset=".8" stop-color="#435282"/><stop offset=".9" stop-color="#7c8cb8"/><stop offset="1" stop-color="#36436e"/>
 </linearGradient>
@@ -79,12 +112,13 @@ const defs = `<defs>
 // Pure black, not a navy near-black: the desktop app lays a fading veil over the
 // backdrop, and in 8 bits even a veil of the sky's own color rounds to stripes one
 // step apart. Black over black is exact.
-const sky = `<rect x="-100" y="-100" width="${W + 200}" height="${H + 200}" fill="#000000"/>
-<g class="far">${layerSvg(layers.far)}</g>
-<g class="near">${layerSvg(layers.near)}${glints}</g>`
+const sky = `<rect width="100%" height="100%" fill="#000000"/>
+<g transform="scale(${STAR_SCALE})"><g class="far">${layerSvg(layers.far)}</g>
+<g class="near">${layerSvg(layers.near)}${glints}</g></g>`
 
-// A cold, distant ringed giant in the top right corner: muted blue-grey, mostly in shadow.
-const planets = `<svg x="0" y="0" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMaxYMin meet">
+// A cold, distant ringed giant in the top right corner: muted blue-grey, mostly in
+// shadow. It keeps the design's frame, so it sizes with the window's height.
+const planets = `<svg x="0" y="0" width="100%" height="100%" viewBox="0 0 1600 1000" preserveAspectRatio="xMaxYMin meet">
 <g transform="translate(1380 210) rotate(-16)">
 <path d="M-230 0A230 46 0 0 1 230 0" fill="none" stroke="url(#ring)" stroke-width="11"/>
 <path d="M-205 0A205 40 0 0 1 205 0" fill="none" stroke="url(#ring)" stroke-width="5" opacity=".7"/>
@@ -107,7 +141,7 @@ const planets = `<svg x="0" y="0" width="${W}" height="${H}" viewBox="0 0 ${W} $
 </svg>`
 
 const wrap = body =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">${style}${defs}${body}</svg>`.replace(/\n/g, '')
+  `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">${style}${defs}${body}</svg>`.replace(/\n/g, '')
 
 const plain = wrap(sky)
 const withPlanets = wrap(sky + planets)
@@ -120,4 +154,4 @@ fs.writeFileSync(
     `export const SCENE = ${JSON.stringify(plain)}\n` +
     `export const SCENE_PLANETS = ${JSON.stringify(withPlanets)}\n`,
 )
-console.log('scene chars', plain.length, withPlanets.length)
+console.log('stars', STARS, 'bright', brights.length, 'scene chars', plain.length, withPlanets.length)
