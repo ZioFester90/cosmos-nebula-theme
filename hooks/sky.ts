@@ -73,6 +73,11 @@ const wheel = (t: number) => {
 
 const aspectUv = (uv: vec2) => vec2(uv.x * (size.x / max(size.y, 1)), uv.y)
 
+// As the sky starts, the gas and the dust come in over a second and a half, over the
+// stars already there, rather than all at once.
+const RISE = 1.5
+const rise = () => smoothstep(0, RISE, time)
+
 // The slow, broad part of the nebula: how it curls, where it is, which color region.
 // It changes over many seconds and across hundreds of points: an eighth of the resolution.
 const flow = buffer({ scale: 0.125, filter: 'linear', float: 16 }, p => {
@@ -155,7 +160,7 @@ const sky = picture(p => {
   // darkest tones. Its pattern (the R2 sequence) has no rows or columns.
   const lum = max(col.r, max(col.g, col.b))
   const grain = fract(dot(p.pixel, vec2(0.7548777, 0.5698403))) - 0.5
-  col = vec3(max(col + (grain / 255) * smoothstep(0, 0.03, lum), vec3(0)))
+  col = vec3(max(col + (grain / 255) * smoothstep(0, 0.03, lum), vec3(0)) * rise())
   // A veil, premultiplied: as opaque as it is bright, so the crisp scene shows through the dark.
   const a = clamp(max(col.r, max(col.g, col.b)), 0, 1)
   return vec4(min(col, vec3(a)), a)
@@ -176,7 +181,7 @@ const dust = shapes(
       const d = max(length(rel), 1)
       at = vec2(at + (rel / d) * 40 * exp(-(d * d) / (2 * 70 * 70)) * (1 - min(ptr.gone, 1)))
     }
-    const glow = (0.2 + 0.6 * h3 * h3) * (0.6 + 0.4 * sin(time * (0.3 + h2) + h1 * 50))
+    const glow = (0.2 + 0.6 * h3 * h3) * (0.6 + 0.4 * sin(time * (0.3 + h2) + h1 * 50)) * rise()
     return {
       at: vec2((at / size) * 2 - 1),
       size: 1.5 + 2 * h3 * h3,

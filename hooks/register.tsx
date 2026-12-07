@@ -30,7 +30,7 @@ type Prefs = { mode: Mode; planets: boolean }
 
 // The scene's name carries the choices, since the backdrop redraws only when the name changes.
 // LOOK goes up whenever the drawing changes, so an update shows after /reload-plugins.
-const LOOK = 2
+const LOOK = 3
 const sceneName = (prefs: Prefs) => `cosmos-${prefs.mode}-${prefs.planets ? 'planets' : 'stars'}-${LOOK}`
 
 // The scene shows through frosted navy glass behind every panel.
